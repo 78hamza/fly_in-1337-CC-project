@@ -9,6 +9,10 @@ it is a network of zones, connections and drones
 
 from zone import Zone
 from connection import Connection
+import logging
+
+
+logger = logging.getLogger(__name__)
 
 
 class Graph:
@@ -59,19 +63,26 @@ class Graph:
         zone_b: Zone,
         max_link_capacity: int
     ) -> None:
-        for zone in self.adjacency.keys():
-            if zone.name == zone_a.name:
-                conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
-                self.adjacency[zone_a].update(
-                    {zone_b: conn}
-                )
-            elif zone.name == zone_b.name:
-                conn = Connection(zone_b.name, zone_a.name, max_link_capacity)
-                self.adjacency[zone_b].update(
-                    {zone_a: conn}
-                )
-            else:
-                continue
+        # for zone in self.adjacency.keys():
+        #     if zone.name == zone_a.name:
+        #         conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
+        #         self.adjacency[zone_a].update(
+        #             {zone_b: conn}
+        #         )
+        #     elif zone.name == zone_b.name:
+        #         conn = Connection(zone_b.name, zone_a.name, max_link_capacity)
+        #         self.adjacency[zone_b].update(
+        #             {zone_a: conn}
+        #         )
+        #     else:
+        #         continue
+        if zone_a in self.adjacency and zone_b in self.adjacency:
+            conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
+            self.adjacency[zone_a].update({zone_b: conn})
+            self.adjacency[zone_b].update({zone_a: conn})
+        else:
+            logger.error("Something went wrong !")
+            return None
 
     def neighbors(self,
                   zone: Zone
