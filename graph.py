@@ -20,6 +20,14 @@ class Graph:
         self.connections = connections
         self.adjacency: dict[Zone, dict[Zone, Connection]] = {}
 
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, Graph):
+            return NotImplemented
+        return self.adjacency == other.adjacency
+
+    def __hash__(self) -> int:
+        return hash(self.adjacency)
+
     def add_zone(self,
         zone_name: str,
         x: int,
