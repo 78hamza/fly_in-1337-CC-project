@@ -18,15 +18,15 @@ class Graph:
     ) -> None:
         self.zones = zones
         self.connections = connections
-        self.adjacency: dict[str, dict[str, Connection]] = {}
+        self.adjacency: dict[Zone, dict[Zone, Connection]] = {}
 
     def add_zone(self,
         zone_name: str,
         x: int,
         y: int,
         color: str,
-        zone_type: str,
-        max_drones: int
+        max_drones: int,
+        zone_type: str
     ) -> None:
         """
         Add a zone into the graph dict.
@@ -44,78 +44,74 @@ class Graph:
         Returns:
             None
         """
-        self.adjacency[zone_name] = {}
+        zone = Zone(
+            zone_name,
+            x,
+            y,
+            color,
+            max_drones,
+            zone_type
+        )
+        self.adjacency[zone] = {}
 
     def add_edge(self,
-        zone_a: str,
-        zone_b: str,
+        zone_a: Zone,
+        zone_b: Zone,
         max_link_capacity: int
     ) -> None:
-        if zone_a in self.adjacency.keys():
-            conn = Connection(zone_a, zone_b, max_link_capacity)
+        if zone_a.name in [z.name for z in self.adjacency.keys()]:
+            conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
             self.adjacency[zone_a].update(
                 {zone_b: conn}
             )
-        elif zone_b in self.adjacency.keys():
-            conn = Connection(zone_b, zone_a, max_link_capacity)
+        elif zone_b.name in [z.name for z in self.adjacency.keys()]:
+            conn = Connection(zone_b.name, zone_a.name, max_link_capacity)
             self.adjacency[zone_b].update(
                 {zone_a: conn}
             )
         else:
             return None
     def neighbors(self,
-        zone_name: str) -> dict[str, Connection] | None:
-        if zone_name not in self.adjacency.keys():
+        zone: Zone) -> dict[Zone, Connection] | None:
+            for z in self.adjacency.keys():
+                if z.name == zone.name:
+                    return self.adjacency[z]
             return {}
-        return self.adjacency[zone_name]
 
 if __name__ == "__main__":
-    zone_data = [
-        ("hub", 0, 0, "green", "normal", 1),
-        ("goal", 10, 10, "yellow", "normal", 1),
-        ("roof1", 3, 4, "red", "restricted", 1),
-        ("roof2", 6, 2, "blue", "normal", 1),
-        ("corridorA", 4, 3, "green", "priority", 2),
-        ("tunnelB", 7, 4, "red", "normal", 1),
-        ("obstacleX", 5, 5, "gray", "blocked", 1),
-    ]
-    edge_data = [
-        ("hub", "roof1", 1), ("hub", "corridorA", 2), ("roof1", "roof2", 1),
-        ("roof2", "goal", 1), ("corridorA", "tunnelB", 1), ("tunnelB", "goal", 1),
-    ]
+    if __name__ == "__main__":
+        zone_data = [
+            ("hub", 0, 0, "green", 1, "normal"),
+            ("goal", 10, 10, "yellow", 1, "normal"),
+            ("roof1", 3, 4, "red", 1, "restricted"),
+            ("roof2", 6, 2, "blue", 1, "normal"),
+            ("corridorA", 4, 3, "green", 2, "priority"),
+            ("tunnelB", 7, 4, "red", 1, "normal"),
+            ("obstacleX", 5, 5, "gray", 1, "blocked"),
+        ]
+        edge_data = [
+            ("hub", "roof1", 1), ("hub", "corridorA", 1), ("roof1", "roof2", 1),
+            ("roof2", "goal", 1), ("corridorA", "tunnelB", 2), ("tunnelB", "goal", 1),
+        ]
 
-    g = Graph([], [])
+        g = Graph([], [])
 
-    for name, x, y, color, ztype, cap in zone_data:
-        g.add_zone(name, x, y, color, ztype, cap)
-    for a, b, z in edge_data:
-        g.add_edge(a, b, z)
+        for name, x, y, color, cap, ztype in zone_data:
+            g.add_zone(name, x, y, color, cap, ztype)
 
-    # exit()
-    print("=== adjacency ===")
-    for zname, nbrs in g.adjacency.items():
-        print(f"{zname}: {list(nbrs.keys())}")
+        # your add_edge wants Zone objects; make lookalikes by name
+        def find(name: str) -> Zone:
+            return Zone(name, 0, 0, "none", 1, "normal")
 
-    print("\n=== checks ===")
-    print("roof1 in hub's neighbors:", "roof1" in g.neighbors("hub"))
-    print("hub in roof1's neighbors:", "hub" in g.neighbors("roof1"))
-    print("unknown zone:", g.neighbors("nope"))
+        for a, b, cap in edge_data:
+            g.add_edge(find(a), find(b), cap)
 
-    print("=========================================================")
-    # prints the whole graph with max_link_capa att
-    while (True):
-        zone = str(input("enter the zone: "))
+        print("=== adjacency ===")
+        for z, nbrs in g.adjacency.items():
+            print(f"{z.name}: {[n.name for n in nbrs.keys()]}")
 
-        zone_conn = []
-        for conn in g.adjacency[zone].values():
-            zone_conn.append(conn.max_link_capacity)
-
-        print(
-            f"Zone: {zone} - neghbors: {[n for n in g.neighbors(zone).keys()]} | conn {zone_conn}"
-        )
-        is_exist = str(input("keep ? (yes/no): "))
-
-        if is_exist == "yes":
-            continue
-        elif is_exist == "no":
-            exit(0)
+        print("\n=== checks ===")
+        hub_nbrs = g.neighbors(find("hub"))
+        print("hub neighbors:", [n.name for n in hub_nbrs.keys()])
+        print("roof1 neighbors:", [n.name for n in g.neighbors(find("roof1")).keys()])
+        print("unknown zone:", g.neighbors(find("nope")))
