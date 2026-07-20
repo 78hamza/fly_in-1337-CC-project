@@ -13,20 +13,11 @@ from connection import Connection
 
 class Graph:
     def __init__(self,
-        zones: list[Zone],
         connections: list[Connection],
     ) -> None:
-        self.zones = zones
+        self.zones = []
         self.connections = connections
         self.adjacency: dict[Zone, dict[Zone, Connection]] = {}
-
-    def __eq__(self, other) -> bool:
-        if not isinstance(other, Graph):
-            return NotImplemented
-        return self.adjacency == other.adjacency
-
-    def __hash__(self) -> int:
-        return hash(self.adjacency)
 
     def add_zone(self,
         zone_name: str,
@@ -60,7 +51,8 @@ class Graph:
             max_drones,
             zone_type
         )
-        self.adjacency[zone] = {}
+        self.adjacency.update({zone: {}})
+        self.zones.append(zone)
 
     def add_edge(self,
         zone_a: Zone,
@@ -72,15 +64,20 @@ class Graph:
             self.adjacency[zone_a].update(
                 {zone_b: conn}
             )
+
         elif zone_b.name in [z.name for z in self.adjacency.keys()]:
             conn = Connection(zone_b.name, zone_a.name, max_link_capacity)
             self.adjacency[zone_b].update(
                 {zone_a: conn}
             )
+            # print(f"{self.adjacency[zone_b]} edged with {self.adjacency[zone_a]}")
         else:
+            print("something wrong happened !")
             return None
+
     def neighbors(self,
-        zone: Zone) -> dict[Zone, Connection] | None:
+                  zone: Zone
+                  ) -> dict[Zone, Connection] | None:
             for z in self.adjacency.keys():
                 if z.name == zone.name:
                     return self.adjacency[z]
@@ -102,24 +99,28 @@ if __name__ == "__main__":
             ("roof2", "goal", 1), ("corridorA", "tunnelB", 2), ("tunnelB", "goal", 1),
         ]
 
-        g = Graph([], [])
+        g = Graph([])
 
         for name, x, y, color, cap, ztype in zone_data:
             g.add_zone(name, x, y, color, cap, ztype)
 
-        # your add_edge wants Zone objects; make lookalikes by name
-        def find(name: str) -> Zone:
-            return Zone(name, 0, 0, "none", 1, "normal")
+        # # your add_edge wants Zone objects; make lookalikes by name
+        # def find(name: str) -> Zone:
+        #     return Zone(name, 0, 0, "none", 1, "normal")
 
         for a, b, cap in edge_data:
-            g.add_edge(find(a), find(b), cap)
+            zone_a = [z for z in g.zones if z.name == a]
+            zone_b = [z for z in g.zones if z.name == b]
+            g.add_edge(zone_a[0], zone_b[0], cap)
 
         print("=== adjacency ===")
         for z, nbrs in g.adjacency.items():
             print(f"{z.name}: {[n.name for n in nbrs.keys()]}")
 
-        print("\n=== checks ===")
-        hub_nbrs = g.neighbors(find("hub"))
-        print("hub neighbors:", [n.name for n in hub_nbrs.keys()])
-        print("roof1 neighbors:", [n.name for n in g.neighbors(find("roof1")).keys()])
-        print("unknown zone:", g.neighbors(find("nope")))
+        # print(list(g.adjacency.keys())[0].name)
+
+        # print("\n=== checks ===")
+        # # hub_nbrs = g.neighbors(find("hub"))
+        # print("hub neighbors:", [n.name for n in hub_nbrs.keys()])
+        # print("roof1 neighbors:", [n.name for n in g.neighbors(find("roof1")).keys()])
+        # print("unknown zone:", g.neighbors(find("nope")))
