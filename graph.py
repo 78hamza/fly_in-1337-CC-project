@@ -59,21 +59,19 @@ class Graph:
         zone_b: Zone,
         max_link_capacity: int
     ) -> None:
-        if zone_a.name in [z.name for z in self.adjacency.keys()]:
-            conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
-            self.adjacency[zone_a].update(
-                {zone_b: conn}
-            )
-
-        elif zone_b.name in [z.name for z in self.adjacency.keys()]:
-            conn = Connection(zone_b.name, zone_a.name, max_link_capacity)
-            self.adjacency[zone_b].update(
-                {zone_a: conn}
-            )
-            # print(f"{self.adjacency[zone_b]} edged with {self.adjacency[zone_a]}")
-        else:
-            print("something wrong happened !")
-            return None
+        for zone in self.adjacency.keys():
+            if zone.name == zone_a.name:
+                conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
+                self.adjacency[zone_a].update(
+                    {zone_b: conn}
+                )
+            elif zone.name == zone_b.name:
+                conn = Connection(zone_b.name, zone_a.name, max_link_capacity)
+                self.adjacency[zone_b].update(
+                    {zone_a: conn}
+                )
+            else:
+                continue
 
     def neighbors(self,
                   zone: Zone
@@ -104,10 +102,6 @@ if __name__ == "__main__":
         for name, x, y, color, cap, ztype in zone_data:
             g.add_zone(name, x, y, color, cap, ztype)
 
-        # # your add_edge wants Zone objects; make lookalikes by name
-        # def find(name: str) -> Zone:
-        #     return Zone(name, 0, 0, "none", 1, "normal")
-
         for a, b, cap in edge_data:
             zone_a = [z for z in g.zones if z.name == a]
             zone_b = [z for z in g.zones if z.name == b]
@@ -116,11 +110,3 @@ if __name__ == "__main__":
         print("=== adjacency ===")
         for z, nbrs in g.adjacency.items():
             print(f"{z.name}: {[n.name for n in nbrs.keys()]}")
-
-        # print(list(g.adjacency.keys())[0].name)
-
-        # print("\n=== checks ===")
-        # # hub_nbrs = g.neighbors(find("hub"))
-        # print("hub neighbors:", [n.name for n in hub_nbrs.keys()])
-        # print("roof1 neighbors:", [n.name for n in g.neighbors(find("roof1")).keys()])
-        # print("unknown zone:", g.neighbors(find("nope")))
