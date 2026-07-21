@@ -16,11 +16,8 @@ logger = logging.getLogger(__name__)
 
 
 class Graph:
-    def __init__(self,
-        connections: list[Connection],
-    ) -> None:
-        self.zones = []
-        self.connections = connections
+    def __init__(self) -> None:
+        self.zones: list[Zone] = []
         self.adjacency: dict[Zone, dict[Zone, Connection]] = {}
 
     def add_zone(self,
@@ -68,16 +65,13 @@ class Graph:
             self.adjacency[zone_a].update({zone_b: conn})
             self.adjacency[zone_b].update({zone_a: conn})
         else:
-            logger.error("Something went wrong !")
+            logger.error(f"Something went wrong in zones: {zone_a.name}, {zone_b.name}")
             return None
 
     def neighbors(self,
-                  zone: Zone
-                  ) -> dict[Zone, Connection] | None:
-            for z in self.adjacency.keys():
-                if z.name == zone.name:
-                    return self.adjacency[z]
-            return {}
+        zone: Zone
+    ) -> dict[Zone, Connection]:
+        return self.adjacency.get(zone, {})
 
 if __name__ == "__main__":
     if __name__ == "__main__":

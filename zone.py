@@ -16,8 +16,18 @@ to the :class::Parser
 """
 
 
+from enum import Enum
+
+
+class Z_type(Enum):
+    NORMAL = 1
+    RESTRICTED = 2
+    PRIORITY = 1
+    BLOCKED = -1
+
+
 class Zone:
-    """Zone Factory with corresponding metadata."""
+    """:class::Zone wit metadata received from the parser."""
     def __init__(self, name: str, x: int, y: int,
                  color: str | None = None, max_drones: int = 1,
                  zone_type: str = "normal"
@@ -32,28 +42,24 @@ class Zone:
     def __eq__(self, other) -> bool:
         if not isinstance(other, Zone):
             return NotImplemented
-        return (
-            self.name == other.name and
-            self.x == other.x and
-            self.y == other.y and
-            self.color == other.color and
-            self.zone_type == other.zone_type and
-            self.max_drones == other.max_drones
-        )
+        return self.name == other.name
 
     def __hash__(self) -> int:
-        return hash((
-            self.name,
-            self.x,
-            self.y,
-            self.color,
-            self.zone_type,
-            self.max_drones
-        ))
+        return hash((self.name,))
 
-    def entry_type(self):
+    def entry_type(self) -> int:
         """
         Returns the zone type, we needs this info
         in the next logics
         """
-        return self.zone_type
+        match self.zone_type.upper():
+            case Z_type.NORMAL.name:
+                return Z_type.NORMAL.value
+            case Z_type.RESTRICTED.name:
+                return Z_type.RESTRICTED.value
+            case Z_type.PRIORITY.name:
+                return Z_type.PRIORITY.value
+            case Z_type.BLOCKED.name:
+                return Z_type.BLOCKED.value
+            case _:
+                return 0
