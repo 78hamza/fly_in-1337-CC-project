@@ -89,7 +89,7 @@ if __name__ == "__main__":
             ("roof2", "goal", 1), ("corridorA", "tunnelB", 2), ("tunnelB", "goal", 1),
         ]
 
-        g = Graph([])
+        g = Graph()
 
         for name, x, y, color, cap, ztype in zone_data:
             g.add_zone(name, x, y, color, cap, ztype)
