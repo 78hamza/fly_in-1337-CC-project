@@ -65,53 +65,7 @@ class Parser:
         and load them into the zones dict.
         """
 
-        hubs: list[str] = []
-
-        for n, line in enumerate(self.data, 1):
-            # now we check the start_hub and end_hub
-            row = line.split(' ')
-            if (
-                'start_hub'.strip(':') not in row
-                or
-                row.count('start_hub'.strip(':')) > 1
-            ):
-                raise ParserError(
-                    n,
-                    "The map must contain exactly one `end_hub`"
-                )
-
-            if (
-                'end_hub'.strip(':') not in row
-                or
-                row.count('end_hub'.strip(':')) > 1
-            ):
-                raise ParserError(
-                    n,
-                    "The map must contain exactly one `end_hub`"
-                )
-
-            # now we start extracting actual data
-            if ':' not in row[0].strip():
-                raise ParserError(
-                    n,
-                    "The zone data section must start with "
-                    "<start_hub/hub/end_hub>: "
-                )
-            zone_name = row[1]
-            if not row[2].isdigit() or not row[3].isdigit():
-                raise ParserError(
-                    n,
-                    "Coordinates must be Numbers!!"
-                )
-            x = int(row[2])
-            y = int(row[3])
-
-            self.zones[f"hub_{n}"].update({
-                'zone_name': zone_name,
-                'x': x,
-                'y': y
-            })
-
+    pass
 
 if __name__ == "__main__":
     try:
