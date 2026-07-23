@@ -27,6 +27,7 @@ class ParseMap:
     zones: dict[str, Zone]
     connections: list[Connection]
 
+
 class ParserError(Exception):
     """
     :class::ParserError inherits the Exception base class
@@ -174,7 +175,8 @@ class Parser:
             mapped with zone names.
         """
         zones_lines = self.load_zones
-
+        is_x_negative = False
+        is_y_negative = False
         # first let's the start and the end waypoints
         start_line = [line for line in zones_lines.values() if
             line.startswith('start_hub:')]
@@ -219,50 +221,66 @@ class Parser:
                 )
             x = line_items[2]
             y = line_items[3]
-            if not x.isdigit() or x.startswith('-'):
+            if '-' in x[0]:
+                x = x.strip('-')
+                is_x_negative = True
+
+            if '-' in y[0]:
+                y = y.strip('-')
+                is_y_negative = True
+
+            if not x.isdigit():
                 raise ParserError(
                     int(n),
                     "The x coordinator must be positive int"
                 )
-            if not y.isdigit() or y.startswith('-'):
+            if not y.isdigit():
                 raise ParserError(
                     int(n),
                     "The y coordinator must be positive int"
                 )
-            x, y = int(x), int(y)
-            # metadata
-            metadata = [m.strip('[]\n') for m in line_items[4:]]
-            metadata_map = {}
-            for i in metadata:
-                if '=' not in i:
-                    raise ParserError(
-                        int(n),
-                        "The metadata section must respect syntax"
-                        "[<metadata>=<value>]"
-                    )
-                pair = i.split('=')
-                k, v = pair[0], pair[1]
-                if k not in self._allowed_metadata:
-                    raise ParserError(
-                        int(n),
-                        f"The key {k} is not in the allowed metadata keys!"
-                    )
-                if k == "zone":
-                    if v not in self._allowed_zones_type:
+            if is_x_negative:
+                x = -1 * int(x)
+            if is_y_negative:
+                y = -1 * int(y)
+            if len(line_items) > 4:
+                # metadata
+                metadata = [m.strip('[]\n') for m in line_items[4:]]
+                metadata_map = {}
+                for i in metadata:
+                    if '=' not in i:
                         raise ParserError(
                             int(n),
-                            "The zone type is not in the allowed zone types"
-                            "['normal', 'priority', 'restricted', 'blocked']]"
+                            "The metadata section must respect syntax"
+                            "[<metadata>=<value>]"
                         )
-                metadata_map[k] = v
-            color = metadata_map.get("color", "none")
-            zone_type = metadata_map.get("zone", "normal")
-            max_drones = metadata_map.get("max_drones", '1')
-            if max_drones and not max_drones.isdigit():
-                raise ParserError(
-                    int(n),
-                    "The max_drones value must be positive integers!"
-                )
+                    pair = i.split('=')
+                    k, v = pair[0], pair[1]
+                    if k not in self._allowed_metadata:
+                        raise ParserError(
+                            int(n),
+                            f"The key {k} is not in the allowed metadata keys!"
+                        )
+                    if k == "zone":
+                        if v not in self._allowed_zones_type:
+                            raise ParserError(
+                                int(n),
+                                "The zone type is not in the allowed zone types"
+                                "['normal', 'priority', 'restricted', 'blocked']]"
+                            )
+                    metadata_map[k] = v
+                color = metadata_map.get("color", "none")
+                zone_type = metadata_map.get("zone", "normal")
+                max_drones = metadata_map.get("max_drones", '1')
+                if max_drones and not max_drones.isdigit():
+                    raise ParserError(
+                        int(n),
+                        "The max_drones value must be positive integers!"
+                    )
+            else:
+                color = "none"
+                zone_type = "normal"
+                max_drones = '1'
             zone = Zone(
                 zone_name,
                 x,
@@ -285,6 +303,7 @@ class Parser:
         """
         conn_lines = self.load_connections
         res_conn: list[Connection] = []
+        pairs: dict[str, str] = {}
         for n, line in conn_lines.items():
             line_items = line.split(' ')
 
@@ -302,8 +321,16 @@ class Parser:
                 )
 
             conn_pair = line_items[1].split('-')
-            zone1 = conn_pair[0]
-            zone2 = conn_pair[1]
+            zone1 = conn_pair[0].strip(' \n')
+            zone2 = conn_pair[1].strip(' \n')
+
+            if pairs.get(zone1, "") == zone2 or pairs.get(zone2, "") == zone1:
+                raise ParserError(
+                        int(n),
+                        "The duplicates connections is forbidden."
+                    )
+            else:
+                pairs[zone1] = zone2
 
             if zone1 not in self.zones.keys():
                 raise ParserError(
@@ -315,26 +342,29 @@ class Parser:
                     int(n),
                     f"The {zone2} connection is not predefined in zones!"
                 )
-            # now we enter to the metadata we have only one
-            metadata = line_items[2].strip('[]\n')
-            if '=' not in metadata:
-                raise ParserError(
-                    int(n),
-                    "The metadata section must respect syntax: "
-                    "[<metadata>=<value>]"
-                )
-            metadata_items = metadata.split('=')
-            if metadata_items[0] != "max_link_capacity":
-                raise ParserError(
-                    int(n),
-                    "Connection metadata must be `max_link_capacity`"
-                )
-            if not metadata_items[1].isdigit():
-                raise ParserError(
-                    int(n),
-                    "The `max_link_capacity` must be positive integer."
-                )
-            max_link_capacity = int(metadata_items[1])
+            if len(line_items) > 2:
+                # now we enter to the metadata we have only one
+                metadata = line_items[2].strip('[]\n')
+                if '=' not in metadata:
+                    raise ParserError(
+                        int(n),
+                        "The metadata section must respect syntax: "
+                        "[<metadata>=<value>]"
+                    )
+                metadata_items = metadata.split('=')
+                if metadata_items[0] != "max_link_capacity":
+                    raise ParserError(
+                        int(n),
+                        "Connection metadata must be `max_link_capacity`"
+                    )
+                if not metadata_items[1].isdigit():
+                    raise ParserError(
+                        int(n),
+                        "The `max_link_capacity` must be positive integer."
+                    )
+                max_link_capacity = int(metadata_items[1])
+            else:
+                max_link_capacity = 1
             conn = Connection(zone1, zone2, max_link_capacity)
             res_conn.append(conn)
         return res_conn
@@ -355,7 +385,7 @@ class Parser:
 
 if __name__ == "__main__":
     try:
-        file_path = "/home/hamzabouzian/dev/1337/42_projects/fly_in/maps/easy/03_basic_capacity.txt"
+        file_path = input("enter the file path: \n")
 
         parser = Parser(file_path)
         parse_map = parser.load_parse_map()
