@@ -203,10 +203,9 @@ class Parser:
                 )
             x, y = int(x), int(y)
             # metadata
-            metadata = line_items[4].strip("[]\n")
-            metadata_items = metadata.split(' ')
+            metadata = [m.strip('[]\n') for m in line_items[4:]]
             metadata_map = {}
-            for i in metadata_items:
+            for i in metadata:
                 if '=' not in i:
                     raise ParserError(
                         int(n),
@@ -228,6 +227,7 @@ class Parser:
                             "['normal', 'priority', 'restricted', 'blocked']]"
                         )
                 metadata_map[k] = v
+            print(metadata_map)
             color = metadata_map.get("color", "none")
             zone_type = metadata_map.get("zone", "normal")
             max_drones = metadata_map.get("max_drones", '1')
