@@ -164,6 +164,16 @@ class Parser:
                 conn[f"{n}"] = line
         return conn
 
+    @staticmethod
+    def check_metadata_syntax(line: str) -> bool:
+        """
+        Checks the metadata section syntax and returns
+        True if the syntax is respected False otherwise
+        """
+        metadata = line[line.index('[')+1:line.index(']')]
+        
+        print(metadata)
+
     @property
     def create_zones(self) -> tuple[str, str, dict[str, Zone]]:
         """
@@ -179,10 +189,10 @@ class Parser:
         is_y_negative = False
         # first let's the start and the end waypoints
         start_line = [line for line in zones_lines.values() if
-            line.startswith('start_hub:')]
+                      line.startswith('start_hub:')]
 
         end_line = [line for line in zones_lines.values() if
-            line.startswith('end_hub:')]
+                    line.startswith('end_hub:')]
 
         if len(start_line) > 1:
             raise ParserError(
@@ -200,6 +210,9 @@ class Parser:
         end_zone = end_line[0].split()
         end_zone = end_zone[1]
         for n, line in zones_lines.items():
+            metadata = self.check_metadata_syntax(line)
+            print(metadata)
+            exit()
             line_items = line.split(' ')
             zone_name = line_items[1]
             if zone_name in zones.keys():
