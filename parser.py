@@ -227,7 +227,6 @@ class Parser:
                             "['normal', 'priority', 'restricted', 'blocked']]"
                         )
                 metadata_map[k] = v
-            print(metadata_map)
             color = metadata_map.get("color", "none")
             zone_type = metadata_map.get("zone", "normal")
             max_drones = metadata_map.get("max_drones", '1')
