@@ -67,40 +67,40 @@ class Parser:
     @property
     def check_first_line(self) -> bool:
         # first we remove the comments and new lines
-        for line in self.data:
+        tmp_data = self.data.copy()
+        for line in tmp_data:
             if line.startswith('#') or line.startswith('\n'):
-                self.data.remove(line)
-
-        if self.data[0].startswith("nb_drones:"):
+                tmp_data.remove(line)
+        if tmp_data[0].startswith("nb_drones:"):
             return True
         else:
             return False
 
     @property
     def load_nb_drones(self) -> int:
+        nb_drones = 0
         if not self.check_first_line:
             raise ParserError(
                 0,
                 "The map file must start with `nb_drones`!!"
             )
-
         for n, line in enumerate(self.data, 1):
-            if line.startswith('#'):
+            if line.startswith('#') or line.startswith('\n'):
                 continue
-            l_line = line.split(':')
-            if len(l_line) > 2:
+            line_items = line.split(' ')
+            if (
+                len(line_items) > 2
+                or
+                len(line_items) <= 1 and 'nb_drones:' in line_items
+            ):
                 raise ParserError(
-                    n,
-                    "The line must contain only"
-                    "the nb_drones and its value!"
+                    int(n),
+                    "The nb_drones fiel must be exactly one value"
                 )
-            if "nb_drones" in l_line[0].strip():
-                v = l_line[1]
-                if not v.isdigit() or v.startswith('-'):
-                    raise ParserError(n, "The value must be positive int!")
-                else:
-                    self.nb_drones = int(v)
-        # raise ParserError()
+            if len(line_items) == 2:
+                nb_drones = int(line_items[1])
+                break
+        return nb_drones
 
     @property
     def load_zones(self) -> dict[str, str]:
@@ -137,7 +137,9 @@ class Parser:
         """
         conn: dict[str, str] = {}
         for n, line in enumerate(self.data, 1):
-            if line.startswith('#') or line.startswith('\n'):
+            if not line:
+                continue
+            if line.startswith('#'):
                 continue
             if line.startswith("connection:"):
                 conn[f"{n}"] = line
@@ -173,8 +175,11 @@ class Parser:
                 "The map must contain exaclty one end hub!"
             )
         zones: dict[str, Zone] = {}
-        start = start_line[0]
-        end = end_line[0]
+        start_zone = start_line[0].split()
+        start_zone = start_zone[1]
+        print(end_line)
+        end_zone = end_line[0].split()
+        end_zone = end_zone[1]
         for n, line in zones_lines.items():
             line_items = line.split(' ')
             zone_name = line_items[1]
@@ -198,8 +203,7 @@ class Parser:
                 )
             x, y = int(x), int(y)
             # metadata
-            metadata = line_items[4].strip('[')
-            metadata = line_items[4].strip(']')
+            metadata = line_items[4].strip("[]\n")
             metadata_items = metadata.split(' ')
             metadata_map = {}
             for i in metadata_items:
@@ -214,7 +218,7 @@ class Parser:
                 if k not in self._allowed_metadata:
                     raise ParserError(
                         int(n),
-                        "The key is not in the allowed metadata keys!"
+                        f"The key {k} is not in the allowed metadata keys!"
                     )
                 if k == "zone":
                     if v not in self._allowed_zones_type:
@@ -224,14 +228,14 @@ class Parser:
                             "['normal', 'priority', 'restricted', 'blocked']]"
                         )
                 metadata_map[k] = v
-            color = metadata_map.get("color", "")
-            zone_type = metadata_map.get("zone", "")
-            max_drones = metadata_map.get("max_drones", "")
+            color = metadata_map.get("color", "none")
+            zone_type = metadata_map.get("zone", "normal")
+            max_drones = metadata_map.get("max_drones", "1")
 
-            if not max_drones.isdigit():
+            if max_drones and not max_drones.isdigit():
                 raise ParserError(
                     int(n),
-                    "The max_drones values must be positive integers!"
+                    "The max_drones value must be positive integers!"
                 )
             zone = Zone(
                 zone_name,
@@ -242,7 +246,7 @@ class Parser:
                 max_drones
             )
             zones[zone_name] = zone
-        return (start, end, zones)
+        return (start_zone, end_zone, zones)
 
     @property
     def create_connections(self) -> list[Connection]:
@@ -254,15 +258,14 @@ class Parser:
         """
         conn_lines = self.load_connections
         res_conn: list[Connection] = []
-
         for n, line in conn_lines.items():
             line_items = line.split(' ')
 
             if (
-                not line_items[1].startswith('-')
+                line_items[1].startswith('-')
                 or
-                '-' not in line_items[-1]
-                or
+                '-' in line_items[-1]
+                and
                 '-' not in line_items[1]
             ):
                 raise ParserError(
@@ -270,14 +273,14 @@ class Parser:
                     "The connection zones must be with this syntax"
                     "<zone1>-<zone2>"
                 )
+
             conn_pair = line_items[1].split('-')
             zone1 = conn_pair[0]
             zone2 = conn_pair[1]
 
             # now we enter to the metadata we have only one
-            metadata = line_items[2].strip('[')
-            metadata = line_items[2].strip(']')
-            if not metadata.startswith('='):
+            metadata = line_items[2].strip('[]\n')
+            if '=' not in metadata:
                 raise ParserError(
                     int(n),
                     "The metadata section must respect syntax: "
@@ -299,7 +302,7 @@ class Parser:
             res_conn.append(conn)
         return res_conn
 
-    def load_parse_map(self, parse_map: ParseMap) -> ParseMap:
+    def load_parse_map(self) -> ParseMap:
         """
         pass
         """
@@ -318,7 +321,7 @@ if __name__ == "__main__":
         file_path = "/home/hamzabouzian/dev/1337/42_projects/fly_in/maps/easy/03_basic_capacity.txt"
 
         parser = Parser(file_path)
-
-        print(parser.load_connections)
+        parse_map = parser.load_parse_map()
+        print(parse_map.start, parse_map.end, "hhh")
     except Exception as e:
         print(e)
