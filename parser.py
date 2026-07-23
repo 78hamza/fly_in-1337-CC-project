@@ -9,7 +9,6 @@ you can find a detailed document in /docs/parser_design.md.
 
 
 from dataclasses import dataclass
-from tracemalloc import start
 from typing import Any
 
 
@@ -23,7 +22,7 @@ class ParseMap:
     :class::ParseMap the vault of the data extracted from the map files
     """
     nb_drones: int
-    start: str
+    start_zone: str
     end: str
     zones: dict[str, Zone]
     connections: list[Connection]
@@ -114,7 +113,9 @@ class Parser:
         zones_lines = {}
 
         for n, line in enumerate(self.data, 1):
-            if line.startswith('#') or line.startswith('\n'):
+            if not line:
+                continue
+            if line.startswith('#'):
                 continue
             if (
                 line.startswith('start_hub:')
@@ -177,7 +178,6 @@ class Parser:
         zones: dict[str, Zone] = {}
         start_zone = start_line[0].split()
         start_zone = start_zone[1]
-        print(end_line)
         end_zone = end_line[0].split()
         end_zone = end_zone[1]
         for n, line in zones_lines.items():
@@ -230,8 +230,7 @@ class Parser:
                 metadata_map[k] = v
             color = metadata_map.get("color", "none")
             zone_type = metadata_map.get("zone", "normal")
-            max_drones = metadata_map.get("max_drones", "1")
-
+            max_drones = metadata_map.get("max_drones", '1')
             if max_drones and not max_drones.isdigit():
                 raise ParserError(
                     int(n),
@@ -242,8 +241,8 @@ class Parser:
                 x,
                 y,
                 color,
-                zone_type,
-                max_drones
+                int(max_drones),
+                zone_type
             )
             zones[zone_name] = zone
         return (start_zone, end_zone, zones)
@@ -322,6 +321,36 @@ if __name__ == "__main__":
 
         parser = Parser(file_path)
         parse_map = parser.load_parse_map()
-        print(parse_map.start, parse_map.end, "hhh")
+
+        # let's check the data
+        nb_drones = parse_map.nb_drones
+        start_zone, end_zone = parse_map.start_zone, parse_map.end
+        zones = parse_map.zones
+        conn = parse_map.connections
+
+        print("=" * 10)
+
+        print(f"nb_drones: {nb_drones}")
+        print(f"start: {start_zone}, end = {end_zone}")
+
+        print("zones detail")
+
+        for k, v in zones.items():
+            print(f"key {k} -> ")
+            print(f"name: {v.name},", end=" ")
+            print(f"x: {v.x},", end=" ")
+            print(f"y: {v.y},", end=" ")
+            print(f"color: {v.color},", end=" ")
+            print(f"zone_type: {v.zone_type},", end=" ")
+            print(f"max_droens: {v.max_drones},")
+            print("\n")
+
+        print("connections: ")
+        for c in parse_map.connections:
+            print(f"zone1 {c.zone_a}")
+            print(f"zone2 {c.zone_b}")
+            print(f"max_link_capacity {c.max_link_capacity}")
+            print('\n')
+
     except Exception as e:
         print(e)
