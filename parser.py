@@ -45,8 +45,7 @@ class Parser:
     """:class::Parser extracts required fields and validate, apply them."""
     def __init__(self, file_path: str) -> None:
         self.data: list[str] = []
-        self.nb_drones: int = 0
-        self.zones: dict[str, dict[str, Any]]
+        self.zones: dict[str, Zone] = {}
         self._allowed_metadata: list[str] = ["color", "max_drones",
             "max_link_capacity", "zone"]
         self._allowed_zones_type: list[str] = ["normal", "priority",
@@ -54,6 +53,9 @@ class Parser:
         self._laod(file_path)
 
     def _laod(self, file_path: str) -> None:
+        """
+        Loads the map file data.
+        """
         if not file_path:
             raise ParserError(
                 0,
@@ -65,6 +67,13 @@ class Parser:
 
     @property
     def check_first_line(self) -> bool:
+        """
+        This method checks the map file
+        if `nb_drones` is defined at top.
+
+        Returns:
+            True if the nb_drones at top False otherwise
+        """
         # first we remove the comments and new lines
         tmp_data = self.data.copy()
         for line in tmp_data:
@@ -77,6 +86,12 @@ class Parser:
 
     @property
     def load_nb_drones(self) -> int:
+        """
+        we fetch the nb_drones values from the loaded data.
+
+        Returns:
+            the values fetched.
+        """
         nb_drones = 0
         if not self.check_first_line:
             raise ParserError(
@@ -84,7 +99,9 @@ class Parser:
                 "The map file must start with `nb_drones`!!"
             )
         for n, line in enumerate(self.data, 1):
-            if line.startswith('#') or line.startswith('\n'):
+            if not line:
+                continue
+            if line.startswith('#'):
                 continue
             line_items = line.split(' ')
             if (
@@ -183,6 +200,17 @@ class Parser:
         for n, line in zones_lines.items():
             line_items = line.split(' ')
             zone_name = line_items[1]
+            if zone_name in zones.keys():
+                raise ParserError(
+                    int(n),
+                    "The zone names must be uniqu!"
+                )
+            if '-' in zone_name or ' ' in zone_name:
+                raise ParserError(
+                    int(n),
+                    "The zone names accept all the characters "
+                    "except for spaces and dashes."
+                )
             if '-' in zone_name or ' ' in zone_name:
                 raise ParserError(
                     int(n),
@@ -244,6 +272,7 @@ class Parser:
                 zone_type
             )
             zones[zone_name] = zone
+        self.zones = zones
         return (start_zone, end_zone, zones)
 
     @property
@@ -276,6 +305,16 @@ class Parser:
             zone1 = conn_pair[0]
             zone2 = conn_pair[1]
 
+            if zone1 not in self.zones.keys():
+                raise ParserError(
+                    int(n),
+                    f"The {zone1} connection is not predefined in zones!"
+                )
+            if zone2 not in self.zones.keys():
+                raise ParserError(
+                    int(n),
+                    f"The {zone2} connection is not predefined in zones!"
+                )
             # now we enter to the metadata we have only one
             metadata = line_items[2].strip('[]\n')
             if '=' not in metadata:
