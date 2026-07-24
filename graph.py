@@ -21,13 +21,13 @@ class Graph:
         self.adjacency: dict[Zone, dict[Zone, Connection]] = {}
 
     def add_zone(self,
-        zone_name: str,
-        x: int,
-        y: int,
-        color: str,
-        max_drones: int,
-        zone_type: str
-    ) -> None:
+                 zone_name: str,
+                 x: int,
+                 y: int,
+                 color: str,
+                 max_drones: int,
+                 zone_type: str
+                 ) -> None:
         """
         Add a zone into the graph dict.
 
@@ -56,22 +56,25 @@ class Graph:
         self.zones.append(zone)
 
     def add_edge(self,
-        zone_a: Zone,
-        zone_b: Zone,
-        max_link_capacity: int
-    ) -> None:
+                 zone_a: Zone,
+                 zone_b: Zone,
+                 max_link_capacity: int
+                 ) -> None:
         if zone_a in self.adjacency and zone_b in self.adjacency:
             conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
             self.adjacency[zone_a].update({zone_b: conn})
             self.adjacency[zone_b].update({zone_a: conn})
         else:
-            logger.error(f"Something went wrong in zones: {zone_a.name}, {zone_b.name}")
+            logger.error(
+                f"Something went wrong in zones: {zone_a.name}, {zone_b.name}"
+                )
             return None
 
     def neighbors(self,
-        zone: Zone
-    ) -> dict[Zone, Connection]:
+                  zone: Zone
+                  ) -> dict[Zone, Connection]:
         return self.adjacency.get(zone, {})
+
 
 if __name__ == "__main__":
     if __name__ == "__main__":
