@@ -47,7 +47,7 @@ class Zone:
     def __hash__(self) -> int:
         return hash((self.name,))
 
-    def entry_type(self) -> int:
+    def entry_cost(self) -> int:
         """
         Returns the zone type, we needs this info
         in the next logics

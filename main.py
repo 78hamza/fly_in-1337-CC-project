@@ -72,6 +72,7 @@ def main():
         print("\n=== link capacities ===")
         for c in conn:
             print(f"{c.zone_a}-{c.zone_b}: {c.max_link_capacity}")
+
     except Exception as e:
         print(e)
 
