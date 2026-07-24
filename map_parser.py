@@ -368,7 +368,11 @@ class Parser:
 
     def load_parse_map(self) -> ParseMap:
         """
-        pass
+        Load the parsing map :class::ParseMap, that
+        includes the data needed extracted from the map file.
+
+        Returns:
+            :class::ParseMap object.
         """
         start_zone, end_zone, zones = self.create_zones
         return ParseMap(
