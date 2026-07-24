@@ -77,7 +77,7 @@ class Parser:
         """
         # first we remove the comments and new lines
         tmp = [ln for ln in self.data if
-            ln.lstrip() and not ln.lstrip().startswith('#')]
+               ln.lstrip() and not ln.lstrip().startswith('#')]
         if not tmp:
             raise ParserError(0, "The map file is empty!")
         return tmp[0].lstrip().startswith('nb_drones:')
@@ -112,7 +112,13 @@ class Parser:
                     "The nb_drones field must be exactly one value"
                 )
             if len(line_items) == 2:
-                nb_drones = int(line_items[1])
+                try:
+                    nb_drones = int(line_items[1])
+                except ValueError:
+                    raise ParserError(
+                        int(n),
+                        "nb_drones must positive"
+                    )
                 break
         return nb_drones
 
@@ -181,15 +187,15 @@ class Parser:
         end_line = [line for line in zones_lines.values() if
                     line.startswith('end_hub:')]
 
-        if len(start_line) > 1 or len(start_line) == 0:
+        if len(start_line) != 1:
             raise ParserError(
-                -1,
-                "The map must contain exaclty one start hub!"
+                -0,
+                "Exactly one start_hub required, found N!"
             )
-        if len(end_line) > 1:
+        if len(end_line) != 1:
             raise ParserError(
                 -1,
-                "The map must contain exaclty one end hub!"
+                "Exactly one end_hub required, found N!"
             )
         zones: dict[str, Zone] = {}
         start_zone = start_line[0].split()
@@ -218,28 +224,15 @@ class Parser:
                 )
             x = line_items[2]
             y = line_items[3]
-            if '-' in x[0]:
-                x = x.strip('-')
-                is_x_negative = True
 
-            if '-' in y[0]:
-                y = y.strip('-')
-                is_y_negative = True
-
-            if not x.isdigit():
+            try:
+                x = int(x)
+                y = int(y)
+            except ValueError:
                 raise ParserError(
                     int(n),
-                    "The x coordinator must be positive int"
+                    "The x, y coordinates must be positivie integers."
                 )
-            if not y.isdigit():
-                raise ParserError(
-                    int(n),
-                    "The y coordinator must be positive int"
-                )
-            if is_x_negative:
-                x = -1 * int(x)
-            if is_y_negative:
-                y = -1 * int(y)
             if len(line_items) > 4:
                 metadata = [i.strip('\n') for i in line_items[4:]]
                 # metadata
@@ -292,7 +285,9 @@ class Parser:
             else:
                 color = "none"
                 zone_type = "normal"
+                if zone_name == 'start'
                 max_drones = '1'
+
             zone = Zone(
                 zone_name,
                 x,
@@ -319,30 +314,25 @@ class Parser:
         for n, line in conn_lines.items():
             line_items = line.split(' ')
 
-            if (
-                line_items[1].startswith('-')
-                or
-                '-' in line_items[-1]
-                and
-                '-' not in line_items[1]
-            ):
+            parts = line_items[1].split('-')
+            if len(parts) != 2 or not parts[0] or not parts[1]:
                 raise ParserError(
                     int(n),
-                    "The connection zones must be with this syntax"
-                    "<zone1>-<zone2>"
+                    "connection must be <zone1>-<zone2>"
                 )
 
-            conn_pair = line_items[1].split('-')
-            zone1 = conn_pair[0].strip(' \n')
-            zone2 = conn_pair[1].strip(' \n')
+            zone1 = parts[0].strip(' \n')
+            zone2 = parts[1].strip(' \n')
 
-            if pairs.get(zone1, "") == zone2 or pairs.get(zone2, "") == zone1:
+            seen: set[tuple[str, str]] = set()
+            key = tuple(sorted((zone1, zone2)))
+
+            if key in seen:
                 raise ParserError(
                         int(n),
                         "The duplicates connections is forbidden."
                     )
-            else:
-                pairs[zone1] = zone2
+            seen.add(key)
 
             if zone1 not in self.zones.keys():
                 raise ParserError(
