@@ -76,14 +76,11 @@ class Parser:
             True if the nb_drones at top False otherwise
         """
         # first we remove the comments and new lines
-        tmp_data = self.data.copy()
-        for line in tmp_data:
-            if line.startswith('#') or line.startswith('\n'):
-                tmp_data.remove(line)
-        if tmp_data[0].startswith("nb_drones:"):
-            return True
-        else:
-            return False
+        tmp = [ln for ln in self.data if
+            ln.lstrip() and not ln.lstrip().startswith('#')]
+        if not tmp:
+            raise ParserError(0, "The map file is empty!")
+        return tmp[0].lstrip().startswith('nb_drones:')
 
     @property
     def load_nb_drones(self) -> int:
@@ -112,7 +109,7 @@ class Parser:
             ):
                 raise ParserError(
                     int(n),
-                    "The nb_drones fiel must be exactly one value"
+                    "The nb_drones field must be exactly one value"
                 )
             if len(line_items) == 2:
                 nb_drones = int(line_items[1])
@@ -184,7 +181,7 @@ class Parser:
         end_line = [line for line in zones_lines.values() if
                     line.startswith('end_hub:')]
 
-        if len(start_line) > 1:
+        if len(start_line) > 1 or len(start_line) == 0:
             raise ParserError(
                 -1,
                 "The map must contain exaclty one start hub!"
