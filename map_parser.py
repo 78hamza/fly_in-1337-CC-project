@@ -285,7 +285,6 @@ class Parser:
             else:
                 color = "none"
                 zone_type = "normal"
-                if zone_name == 'start'
                 max_drones = '1'
 
             zone = Zone(
