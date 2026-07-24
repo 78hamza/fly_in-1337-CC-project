@@ -17,62 +17,42 @@ logger = logging.getLogger(__name__)
 
 class Graph:
     def __init__(self) -> None:
-        self.zones: list[Zone] = []
-        self.adjacency: dict[Zone, dict[Zone, Connection]] = {}
+        self.zones: dict[str, Zone] = {}
+        self.adjacency: dict[str, dict[str, Connection]] = {}
 
-    def add_zone(self,
-                 zone_name: str,
-                 x: int,
-                 y: int,
-                 color: str,
-                 max_drones: int,
-                 zone_type: str
-                 ) -> None:
+    def add_zone(self, zone: Zone) -> None:
         """
         Add a zone into the graph dict.
 
         Here we can check if the zone_name is already in the graph,
         but i think i prefer to let the parser check it.
         Args:
-            zone_name: str
-            x: int
-            y: int
-            color: str
-            zone_type: str,
-            max_drones: int
+            zone: :class::Zone
 
         Returns:
             None
         """
-        zone = Zone(
-            zone_name,
-            x,
-            y,
-            color,
-            max_drones,
-            zone_type
-        )
-        self.adjacency.update({zone: {}})
-        self.zones.append(zone)
+        self.adjacency.update({zone.name: {}})
+        self.zones[zone.name] = zone
 
     def add_edge(self,
-                 zone_a: Zone,
-                 zone_b: Zone,
-                 max_link_capacity: int
+                 zone_a: str,
+                 zone_b: str,
+                 conn: Connection
                  ) -> None:
-        if zone_a in self.adjacency and zone_b in self.adjacency:
-            conn = Connection(zone_a.name, zone_b.name, max_link_capacity)
-            self.adjacency[zone_a].update({zone_b: conn})
-            self.adjacency[zone_b].update({zone_a: conn})
-        else:
-            logger.error(
-                f"Something went wrong in zones: {zone_a.name}, {zone_b.name}"
-                )
+        # first let's check if the two zones are created or not.
+        if zone_a not in self.adjacency:
+            logger.error(f"zone {zone_a} does not created yet!")
+        elif zone_b not in self.adjacency:
+            logger.error(f"zone {zone_b} does not created yet!")
             return None
 
+        self.adjacency[zone_a].update({zone_b: conn})
+        self.adjacency[zone_b].update({zone_a: conn})
+
     def neighbors(self,
-                  zone: Zone
-                  ) -> dict[Zone, Connection]:
+                  zone: str
+                  ) -> dict[str, Connection]:
         return self.adjacency.get(zone, {})
 
 
