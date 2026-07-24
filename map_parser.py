@@ -164,16 +164,6 @@ class Parser:
                 conn[f"{n}"] = line
         return conn
 
-    @staticmethod
-    def check_metadata_syntax(line: str) -> bool:
-        """
-        Checks the metadata section syntax and returns
-        True if the syntax is respected False otherwise
-        """
-        metadata = line[line.index('[')+1:line.index(']')]
-        
-        print(metadata)
-
     @property
     def create_zones(self) -> tuple[str, str, dict[str, Zone]]:
         """
@@ -210,9 +200,6 @@ class Parser:
         end_zone = end_line[0].split()
         end_zone = end_zone[1]
         for n, line in zones_lines.items():
-            metadata = self.check_metadata_syntax(line)
-            print(metadata)
-            exit()
             line_items = line.split(' ')
             zone_name = line_items[1]
             if zone_name in zones.keys():
@@ -257,8 +244,21 @@ class Parser:
             if is_y_negative:
                 y = -1 * int(y)
             if len(line_items) > 4:
+                metadata = [i.strip('\n') for i in line_items[4:]]
                 # metadata
-                metadata = [m.strip('[]\n') for m in line_items[4:]]
+                first_item = metadata[0]
+                last_item = metadata[-1]
+                if (
+                    first_item[0] != '['
+                    or
+                    last_item[-1] != ']'
+                ):
+                    raise ParserError(
+                        int(n),
+                        "The metadata section must start with "
+                        "'[' and ends with ']' !!"
+                    )
+                metadata = [m.strip('[]\n') for m in metadata]
                 metadata_map = {}
                 for i in metadata:
                     if '=' not in i:
@@ -278,8 +278,10 @@ class Parser:
                         if v not in self._allowed_zones_type:
                             raise ParserError(
                                 int(n),
-                                "The zone type is not in the allowed zone types"
-                                "['normal', 'priority', 'restricted', 'blocked']]"
+                                "The zone type is not in "
+                                "the allowed zone types "
+                                "['normal', 'priority', "
+                                "'restricted', 'blocked']]"
                             )
                     metadata_map[k] = v
                 color = metadata_map.get("color", "none")
