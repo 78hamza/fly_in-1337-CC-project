@@ -9,7 +9,6 @@ you can find a detailed document in /docs/parser_design.md.
 
 
 from dataclasses import dataclass
-from typing import Any
 
 
 from zone import Zone
@@ -48,9 +47,9 @@ class Parser:
         self.data: list[str] = []
         self.zones: dict[str, Zone] = {}
         self._allowed_metadata: list[str] = ["color", "max_drones",
-            "max_link_capacity", "zone"]
+                                             "max_link_capacity", "zone"]
         self._allowed_zones_type: list[str] = ["normal", "priority",
-            "restricted", "blocked"]
+                                               "restricted", "blocked"]
         self._laod(file_path)
 
     def _laod(self, file_path: str) -> None:
@@ -178,8 +177,6 @@ class Parser:
             mapped with zone names.
         """
         zones_lines = self.load_zones
-        is_x_negative = False
-        is_y_negative = False
         # first let's the start and the end waypoints
         start_line = [line for line in zones_lines.values() if
                       line.startswith('start_hub:')]
@@ -309,7 +306,6 @@ class Parser:
         """
         conn_lines = self.load_connections
         res_conn: list[Connection] = []
-        pairs: dict[str, str] = {}
         for n, line in conn_lines.items():
             line_items = line.split(' ')
 
