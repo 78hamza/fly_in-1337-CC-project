@@ -40,6 +40,11 @@ class Graph:
                  zone_b: str,
                  conn: Connection
                  ) -> None:
+        # here we checks the zones if its is blocked we skip
+        if self.zones[zone_a].zone_type == "blocked":
+            pass
+        if self.zones[zone_b].zone_type == "blocked":
+            pass
         # first let's check if the two zones are created or not.
         if zone_a not in self.adjacency:
             logger.error(f"zone {zone_a} does not created yet!")

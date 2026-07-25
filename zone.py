@@ -16,14 +16,11 @@ to the :class::Parser
 """
 
 
-from enum import Enum
-
-
-class Z_type(Enum):
-    NORMAL = 1
-    RESTRICTED = 2
-    PRIORITY = 1
-    BLOCKED = -1
+_ENTRY_COST = {
+    "normal": 1,
+    "restricted": 2,
+    "priority": 1
+}
 
 
 class Zone:
@@ -52,14 +49,11 @@ class Zone:
         Returns the zone type, we needs this info
         in the next logics
         """
-        match self.zone_type.upper():
-            case Z_type.NORMAL.name:
-                return Z_type.NORMAL.value
-            case Z_type.RESTRICTED.name:
-                return Z_type.RESTRICTED.value
-            case Z_type.PRIORITY.name:
-                return Z_type.PRIORITY.value
-            case Z_type.BLOCKED.name:
-                return Z_type.BLOCKED.value
-            case _:
-                return 0
+        # print(self.zone_type.upper() == Z_type.PRIORITY.name)
+        try:
+            return _ENTRY_COST[self.zone_type]
+        except KeyError:
+            raise ValueError(
+                f"zone {self.name} has not entry cost: "
+                f"zone type {self.zone_type}"
+            )
