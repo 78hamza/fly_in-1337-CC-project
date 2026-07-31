@@ -1,0 +1,55 @@
+FUNCTION run_one_turn(positions, paths, path_index, start, end):
+    # positions:   dict drone_id -> current zone name
+    # paths:       dict drone_id -> list of zone names (its full route)
+    # path_index:  dict drone_id -> how far along its path it currently is
+    # start, end:  zone names, capacity-exempt
+
+    # ---- STEP 1: collect intended moves ----
+    intended = {}                       # drone_id -> zone it WANTS to enter
+    FOR each drone_id in positions:
+        IF positions[drone_id] == end:  # already delivered, skip
+            CONTINUE
+        i = path_index[drone_id]
+        IF i + 1 < length(paths[drone_id]):
+            next_zone = paths[drone_id][i + 1]
+            intended[drone_id] = next_zone
+        # else: drone at end of path, no intended move
+
+    # ---- STEP 2: compute resulting occupancy ----
+    # where every drone WOULD be if all intended moves happened
+    tentative = {}                      # drone_id -> where it ends up this turn
+    FOR each drone_id in positions:
+        IF drone_id in intended:
+            tentative[drone_id] = intended[drone_id]
+        ELSE:
+            tentative[drone_id] = positions[drone_id]   # stays put
+
+    # count how many drones would occupy each zone
+    occupancy = {}                      # zone_name -> count
+    FOR each drone_id, zone in tentative:
+        occupancy[zone] = occupancy.get(zone, 0) + 1
+
+    # ---- STEP 3: validate, reject overflowing moves ----
+    accepted = {}                       # drone_id -> zone (moves that pass)
+    FOR each drone_id in intended (in ascending id order):
+        target = intended[drone_id]
+        IF target == end OR target == start:
+            accepted[drone_id] = target          # exempt, always allowed
+        ELSE IF occupancy[target] <= max_drones(target):
+            accepted[drone_id] = target
+        ELSE:
+            # overflow: this drone waits. Remove it from tentative,
+            # recompute this zone's occupancy so a later drone might fit.
+            occupancy[target] = occupancy[target] - 1
+            # (drone stays; no accepted move)
+
+    # ---- STEP 4: apply accepted moves ----
+    FOR each drone_id, zone in accepted:
+        positions[drone_id] = zone
+        path_index[drone_id] = path_index[drone_id] + 1
+
+    # ---- STEP 5: build the output line ----
+    line_parts = []
+    FOR each drone_id in accepted (ascending id order):
+        line_parts.append("D" + drone_id + "-" + accepted[drone_id])
+    RETURN join(line_parts, " ")        # movers only; empty string if nobody moved
