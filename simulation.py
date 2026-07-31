@@ -21,7 +21,16 @@ class Simulation:
         self.count_turns: int = 0
 
     def run_one_turn(self) -> str:
+        """
+        Run one turn per call, needs:
+        - position: dict drone_id -> current zone name.
+        - paths: dict drone_id -> list of zone names (its full route).
+        - path_index: dict -> how far along its path it currently is.
+        - start, end: zone names.
 
+        Returns:
+            raw of drone id and drone name.
+        """
         # collect intended moves
         intended: dict[int, str] = {}
         for d in self.positions.keys():
@@ -75,6 +84,13 @@ class Simulation:
         return True
 
     def run(self) -> list[str]:
+        """
+        Loops until all the drones delivered, using the helper
+        function property:all_delivered -> bool.
+
+        Returns:
+            A list of raw data for each turn run.
+        """
         while not self.all_delivered:
             if self.count_turns >= self.max_turns:
                 raise ValueError(

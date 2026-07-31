@@ -49,13 +49,12 @@ class Zone:
         Returns the zone type, we needs this info
         in the next logics
         """
-        # print(self.zone_type.upper() == Z_type.PRIORITY.name)
         try:
-            return _ENTRY_COST[self.zone_type]
+            return _ENTRY_COST[self._zone_type]
         except KeyError:
             raise ValueError(
                 f"zone {self.name} has not entry cost: "
-                f"zone type {self.zone_type}"
+                f"zone type {self._zone_type}"
             )
 
     def get_max_drones(self) -> int:

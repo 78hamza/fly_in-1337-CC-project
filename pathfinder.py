@@ -1,15 +1,13 @@
-from types import new_class
-
 from graph import Graph
 import heapq
-
 
 
 class PathFinder:
     def __init__(self, graph: Graph) -> None:
         self.graph: Graph = graph
 
-    def reconstruct(self, parent: dict[str, str], start: str, end: str) -> list[str]:
+    def reconstruct(self, parent: dict[str, str], start: str,
+                    end: str) -> list[str]:
         """
         Takes the parent dict and tries to restruct it.
 

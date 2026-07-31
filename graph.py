@@ -41,9 +41,9 @@ class Graph:
                  conn: Connection
                  ) -> None:
         # here we checks the zones if its is blocked we skip
-        if self.zones[zone_a].zone_type == "blocked":
+        if self.zones[zone_a]._zone_type == "blocked":
             pass
-        if self.zones[zone_b].zone_type == "blocked":
+        if self.zones[zone_b]._zone_type == "blocked":
             pass
         # first let's check if the two zones are created or not.
         if zone_a not in self.adjacency:
