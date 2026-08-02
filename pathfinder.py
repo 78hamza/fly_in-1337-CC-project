@@ -25,7 +25,8 @@ class PathFinder:
         res.reverse()
         return res
 
-    def solve(self, start: str, end: str) -> list[str]:
+    def solve_excluding(self, start: str, end: str,
+                        exclude_set: set[str]) -> list[str]:
         """
         The brain of the pathfinder module for fly-in project.
 
@@ -46,6 +47,8 @@ class PathFinder:
                 continue
 
             for n in self.graph.neighbors(current).keys():
+                if n in exclude_set:
+                    continue
                 w = self.graph.zones[n].entry_cost()
                 new_cost = cost + w
                 if n not in dist.keys() or new_cost < dist[n]:
@@ -53,6 +56,13 @@ class PathFinder:
                     parent[n] = current
                     heapq.heappush(pq, (new_cost, n))
         return []
+
+    def solve(self, start: str, end: str) -> list[str]:
+        """
+        Wrapper method for the solve_excluding method
+        for empty excluded set.
+        """
+        return self.solve_excluding(start, end, set())
 
 
 if __name__ == "__main__":

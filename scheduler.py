@@ -1,4 +1,5 @@
 from pathfinder import PathFinder
+from map_parser import Parser
 
 
 class Scheduler:
@@ -6,12 +7,58 @@ class Scheduler:
                  pf: PathFinder,
                  nb_drones: int,
                  start: str,
-                 end: str
+                 end: str,
                  ) -> None:
         self.pf = pf
         self.nb_drones = nb_drones
         self.start = start
         self.end = end
+
+    @property
+    def find_all_disjoint(self) -> list[list[str]]:
+        """
+        Keeps looping through all different paths in the graph.
+
+        Returns:
+            A list of different disjoint paths.
+        """
+        excluded = set()
+        paths = []
+
+        while True:
+            path = self.pf.solve_excluding(self.start, self.end, excluded)
+            if not path:
+                break
+            for zone in path:
+                if zone != self.start and zone != self.end:
+                    excluded.add(zone)
+            paths.append(path)
+
+        if not paths:
+            raise ValueError(
+                f"No route found from {self.start} - {self.end}"
+            )
+        return paths
+
+    @staticmethod
+    def min_index(arr: list[int]) -> int:
+        min_i = arr.index(min(arr))
+        return min_i
+
+    @property
+    def distributes_drones(self):
+        paths = self.find_all_disjoint
+        cost = [len(p) - 1 for p in paths]
+        load = [0] * len(paths)
+        assignment = []
+
+        for _ in range(self.nb_drones):
+            finish_times = [cost[j] + load[j] for j in range(len(paths))]
+            best = self.min_index(finish_times)
+            load[best] += 1
+            assignment.append(best)
+
+        return assignment
 
     def assign(self) -> tuple[dict[int, str],
                               dict[int, list[str]], dict[int, int], str, str]:
@@ -23,18 +70,16 @@ class Scheduler:
         - paths_index
         - start, end
         """
-        pf: list[str] = self.pf.solve(self.start, self.end)
-        if not pf:
-            raise ValueError(
-                f"No route found from {self.start} to {self.end}."
-            )
-        paths: dict[int, list[str]] = {}
+        paths = self.find_all_disjoint
+        assignment = self.distributes_drones
+        drone_paths: dict[int, list[str]] = {}
         positions: dict[int, str] = {}
         paths_index: dict[int, int] = {}
 
         for drone_id in range(1, self.nb_drones + 1):
+            chosen = paths[assignment[drone_id - 1]]
+            drone_paths[drone_id] = chosen
             positions[drone_id] = self.start
-            paths[drone_id] = pf
             paths_index[drone_id] = 0
 
-        return (positions, paths, paths_index, self.start, self.end)
+        return (positions, drone_paths, paths_index, self.start, self.end)
