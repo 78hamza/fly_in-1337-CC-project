@@ -1,5 +1,4 @@
 from pathfinder import PathFinder
-from map_parser import Parser
 
 
 class Scheduler:
