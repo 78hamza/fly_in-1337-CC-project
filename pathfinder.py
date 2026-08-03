@@ -26,7 +26,7 @@ class PathFinder:
         return res
 
     def solve_excluding(self, start: str, end: str,
-                        exclude_set: set[str]) -> list[str]:
+                        exclude_set: set[tuple[str, str]]) -> list[str]:
         """
         The brain of the pathfinder module for fly-in project.
 
@@ -47,7 +47,8 @@ class PathFinder:
                 continue
 
             for n in self.graph.neighbors(current).keys():
-                if n in exclude_set:
+                edge = (current, n)
+                if edge in exclude_set:
                     continue
                 w = self.graph.zones[n].entry_cost()
                 new_cost = cost + w

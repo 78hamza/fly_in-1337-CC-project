@@ -27,9 +27,10 @@ class Scheduler:
             path = self.pf.solve_excluding(self.start, self.end, excluded)
             if not path:
                 break
-            for zone in path:
-                if zone != self.start and zone != self.end:
-                    excluded.add(zone)
+            for i in range(len(path) - 2):
+                if path[i] != self.start or path[i] != self.end:
+                    a, b = path[i], path[i + 1]
+                    excluded.add((a, b))
             paths.append(path)
 
         if not paths:
