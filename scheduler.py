@@ -13,7 +13,6 @@ class Scheduler:
         self.start = start
         self.end = end
 
-    @property
     def find_all_disjoint(self) -> list[list[str]]:
         """
         Keeps looping through all different paths in the graph.
@@ -45,15 +44,13 @@ class Scheduler:
         min_i = arr.index(min(arr))
         return min_i
 
-    @property
-    def distributes_drones(self) -> list[int]:
+    def distributes_drones(self, paths: list[list[str]]) -> list[int]:
         """
         After we have different disjoint paths, we have now to
         disribute the drones on these paths.
         Returns:
             A list of best indices.
         """
-        paths = self.find_all_disjoint
         cost = [len(p) - 1 for p in paths]
         load = [0] * len(paths)
         assignment = []
@@ -76,8 +73,8 @@ class Scheduler:
         - paths_index
         - start, end
         """
-        paths = self.find_all_disjoint
-        assignment = self.distributes_drones
+        paths = self.find_all_disjoint()
+        assignment = self.distributes_drones(paths)
         drone_paths: dict[int, list[str]] = {}
         positions: dict[int, str] = {}
         paths_index: dict[int, int] = {}
