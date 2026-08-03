@@ -41,11 +41,18 @@ class Scheduler:
 
     @staticmethod
     def min_index(arr: list[int]) -> int:
+        """ Find the minimum value indice """
         min_i = arr.index(min(arr))
         return min_i
 
     @property
-    def distributes_drones(self):
+    def distributes_drones(self) -> list[int]:
+        """
+        After we have different disjoint paths, we have now to
+        disribute the drones on these paths.
+        Returns:
+            A list of best indices.
+        """
         paths = self.find_all_disjoint
         cost = [len(p) - 1 for p in paths]
         load = [0] * len(paths)
