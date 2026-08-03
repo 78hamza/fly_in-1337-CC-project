@@ -82,8 +82,6 @@ if __name__ == "__main__":
     ]
     for name, x, y, color, cap, ztype in zone_data:
         g.add_zone(Zone(name, x, y, color, cap, ztype))
-        # ^ if your add_zone still takes 6 loose params instead of a Zone,
-        #   adapt this line to your signature — not the test's fault.
 
     edge_data = [
         ("hub", "roof1"), ("hub", "corridorA"), ("roof1", "roof2"),
