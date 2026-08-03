@@ -32,61 +32,61 @@ def build_graph(parsed) -> Graph:
     return graph
 
 
-# def main() -> int:
-#     if len(sys.argv) != 2:
-#         print("usage: python main.py <map_file>")
-#         return 1
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("usage: python main.py <map_file>")
+        return 1
 
-#     try:
-#         parsed = Parser(sys.argv[1]).load_parse_map()
-#         graph = build_graph(parsed)
+    try:
+        parsed = Parser(sys.argv[1]).load_parse_map()
+        graph = build_graph(parsed)
 
-#         scheduler = Scheduler(
-#             PathFinder(graph),
-#             parsed.nb_drones,
-#             parsed.start_zone,
-#             parsed.end,
-#         )
-#         positions, paths, paths_index, start, end = scheduler.assign()
+        scheduler = Scheduler(
+            PathFinder(graph),
+            parsed.nb_drones,
+            parsed.start_zone,
+            parsed.end,
+        )
+        positions, paths, paths_index, start, end = scheduler.assign()
 
-#         sim = Simulation(graph.zones, positions, paths,
-#                          paths_index, start, end)
-#         for line in sim.run():
-#             print(line)
+        sim = Simulation(graph, positions, paths,
+                         paths_index, start, end)
+        for line in sim.run():
+            print(line)
 
-#         print(f"\nTotal turns: {sim.count_turns}")
-#         return 0
+        print(f"\nTotal turns: {sim.count_turns}")
+        return 0
 
-#     except ParserError as e:
-#         print(f"parsing error: {e}")
-#         return 1
-#     except (ValueError, KeyError, FileNotFoundError) as e:
-#         print(f"error: {e}")
-#         return 1
-
-
-# if __name__ == "__main__":
-#     sys.exit(main())
-def main_2():
-    parsed = Parser(sys.argv[1]).load_parse_map()
-    graph = build_graph(parsed)
-    pf = PathFinder(graph)
-    scheduler = Scheduler(pf,
-                          parsed.nb_drones,
-                          parsed.start_zone,
-                          parsed.end
-                          )
-    positions, paths, paths_index, start, end = scheduler.assign()
-
-    intended = Simulation(
-        graph,
-        start,
-        end,
-        positions,
-        paths,
-        paths_index
-    ).run_one_turn()
-    print(intended)
+    except ParserError as e:
+        print(f"parsing error: {e}")
+        return 1
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"error: {e}")
+        return 1
 
 
-main_2()
+if __name__ == "__main__":
+    sys.exit(main())
+# def main_2():
+#     parsed = Parser(sys.argv[1]).load_parse_map()
+#     graph = build_graph(parsed)
+#     pf = PathFinder(graph)
+#     scheduler = Scheduler(pf,
+#                           parsed.nb_drones,
+#                           parsed.start_zone,
+#                           parsed.end
+#                           )
+#     positions, paths, paths_index, start, end = scheduler.assign()
+
+#     intended = Simulation(
+#         graph,
+#         start,
+#         end,
+#         positions,
+#         paths,
+#         paths_index
+#     ).run_one_turn()
+#     print(intended)
+
+
+# main_2()
