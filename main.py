@@ -54,7 +54,7 @@ def main() -> int:
         for line in sim.run():
             print(line)
 
-        print(f"\nTotal turns: {sim.count_turns}")
+        print(f"\nTotal turns: {sim.turns_count}")
         return 0
 
     except ParserError as e:
