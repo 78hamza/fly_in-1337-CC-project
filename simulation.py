@@ -72,13 +72,13 @@ class Simulation:
 
             k = self.link_key(here, target)
             conn = self.graph.adjacency[here][target]
-            occupency[here] = occupency.get(here, 0) + 1
             if link_usage.get(k, 0) + 1 > conn.max_link_capacity:
+                occupency[here] = occupency.get(here, 0) + 1
                 continue  # link is full continue
 
             zone_max_drones = zone.get_max_drones()
-            occupency[here] = occupency.get(here, 0) + 1
             if occupency.get(target, 0) + 1 > zone_max_drones:
+                occupency[here] = occupency.get(here, 0) + 1
                 continue
 
             link_usage[k] = link_usage.get(k, 0) + 1
@@ -125,7 +125,7 @@ class Simulation:
 
     @property
     def all_delivered(self) -> bool:
-        if self.transit:
+        if len(self.transit) > 0:
             return False
         for d in self.positions:
             if self.positions[d] != self.end:
