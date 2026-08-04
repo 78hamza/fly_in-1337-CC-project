@@ -30,6 +30,7 @@ class Simulation:
         return "_".join([origin, dest])
 
     def run_one_turn(self) -> str:
+        print(f"T{self.turns_count} pos={self.positions} transit={self.transit} idx={self.paths_index}")
         # landing every transit drone
         landed: dict[int, str] = {}
         for d, (origin, dest) in self.transit.items():
@@ -90,6 +91,8 @@ class Simulation:
                 self.transit[d] = (here, target)
             else:
                 accepted[d] = target
+
+        print(f"  intended={intended} accepted={accepted} took_off={took_off} occ={occupency}")
 
         # apply
         for d, dest in landed.items():
