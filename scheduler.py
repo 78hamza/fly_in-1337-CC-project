@@ -29,6 +29,8 @@ class Scheduler:
                 break
             for i in range(len(path) - 1):
                 a, b = path[i], path[i + 1]
+                if a == self.start or b == self.end:
+                    continue
                 excluded.add((a, b))
                 excluded.add((b, a))
             paths.append(path)
