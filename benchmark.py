@@ -45,7 +45,7 @@ def build_graph(parsed) -> Graph:
     for conn in parsed.connections:
         a = parsed.zones[conn.zone_a]
         b = parsed.zones[conn.zone_b]
-        if a._zone_type == "blocked" or b._zone_type == "blocked":
+        if a.zone_type == "blocked" or b.zone_type == "blocked":
             continue
         graph.add_edge(conn.zone_a, conn.zone_b, conn)
     return graph

@@ -1,18 +1,47 @@
+PYTHON  := python3
+PIP     := $(PYTHON) -m pip
+MAP     ?= maps/easy/01_linear_path.txt
+
+MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
+              --ignore-missing-imports --disallow-untyped-defs \
+              --check-untyped-defs
+
+.PHONY: install run gui debug clean lint lint-strict bench help
+
+help:
+	@echo "make install      install dependencies"
+	@echo "make run          run the simulation   (MAP=path/to/map.txt)"
+	@echo "make gui          run with the graphical interface"
+	@echo "make debug        run under pdb"
+	@echo "make clean        remove caches"
+	@echo "make lint         flake8 + mypy"
+	@echo "make lint-strict  flake8 + mypy --strict"
+	@echo "make bench        run every provided map against its target"
+
 install:
-	@echo "installing"
+	uv sync
 
 run:
-	@echo "running"
+	uv run $(PYTHON) main.py $(MAP)
+
+gui:
+	uv run $(PYTHON) main.py $(MAP) --gui
 
 debug:
-	@echo "debuging"
+	$(PYTHON) -m pdb main.py $(MAP)
 
 clean:
-	@echo "cleaning"
-	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+	rm -rf __pycache__ .mypy_cache .pytest_cache
+	find . -type d -name __pycache__ -exec rm -rf {} +
+	find . -type f -name "*.pyc" -delete
 
 lint:
-	@echo "lint checking"
+	flake8 .
+	mypy . $(MYPY_FLAGS)
 
 lint-strict:
-	@echo "strict lint checking"
+	flake8 .
+	mypy . --strict
+
+bench:
+	uv run $(PYTHON) benchmark.py
