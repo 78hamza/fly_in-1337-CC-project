@@ -86,7 +86,7 @@ class Simulation:
             occupency[target] = occupency.get(target, 0) + 1
 
             # now we check the zone type, for restricted zone we have 2 turns
-            if zone._zone_type.lower() == "restricted":
+            if zone.zone_type.lower() == "restricted":
                 took_off[d] = self.conn_label(here, target)
                 self.transit[d] = (here, target)
             else:

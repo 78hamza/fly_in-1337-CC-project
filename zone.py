@@ -30,11 +30,11 @@ class Zone:
                  zone_type: str = "normal"
                  ) -> None:
         self.name = name
-        self._x = x
-        self._y = y
-        self._color = color
-        self._zone_type = zone_type
-        self._max_drones = max_drones
+        self.x = x
+        self.y = y
+        self.color = color
+        self.zone_type = zone_type
+        self.max_drones = max_drones
 
     def __eq__(self, other) -> bool:
         if not isinstance(other, Zone):
@@ -50,13 +50,13 @@ class Zone:
         in the next logics
         """
         try:
-            return _ENTRY_COST[self._zone_type]
+            return _ENTRY_COST[self.zone_type]
         except KeyError:
             raise ValueError(
                 f"zone {self.name} has not entry cost: "
-                f"zone type {self._zone_type}"
+                f"zone type {self.zone_type}"
             )
 
     def get_max_drones(self) -> int:
         """ Returns the max drones for a zone. """
-        return self._max_drones
+        return self.max_drones
