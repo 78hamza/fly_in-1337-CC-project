@@ -1,5 +1,4 @@
 PYTHON  := python3
-PIP     := $(PYTHON) -m pip
 MAP     ?= maps/easy/01_linear_path.txt
 SRC		:= *.py
 
