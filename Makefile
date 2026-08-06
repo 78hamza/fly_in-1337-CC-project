@@ -1,6 +1,7 @@
 PYTHON  := python3
 PIP     := $(PYTHON) -m pip
 MAP     ?= maps/easy/01_linear_path.txt
+SRC		:= *.py
 
 MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
               --ignore-missing-imports --disallow-untyped-defs \
@@ -36,12 +37,12 @@ clean:
 	find . -type f -name "*.pyc" -delete
 
 lint:
-	flake8 .
-	mypy . $(MYPY_FLAGS)
+	flake8 $(SRC)
+	mypy $(SRC) $(MYPY_FLAGS)
 
 lint-strict:
-	flake8 .
-	mypy . --strict
+	flake8 $(SRC)
+	mypy $(SRC) --strict
 
 bench:
 	uv run $(PYTHON) benchmark.py

@@ -16,7 +16,7 @@ to the :class::Parser
 """
 
 
-_ENTRY_COST = {
+_ENTRY_COST: dict[str, int] = {
     "normal": 1,
     "restricted": 2,
     "priority": 1
@@ -36,7 +36,7 @@ class Zone:
         self.zone_type = zone_type
         self.max_drones = max_drones
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, Zone):
             return NotImplemented
         return self.name == other.name
@@ -46,8 +46,8 @@ class Zone:
 
     def entry_cost(self) -> int:
         """
-        Returns the zone type, we needs this info
-        in the next logics
+        Turn cost of moving into this zone.
+        Blocked zones have no cost.
         """
         try:
             return _ENTRY_COST[self.zone_type]

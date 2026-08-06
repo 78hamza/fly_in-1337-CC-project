@@ -15,7 +15,7 @@ import sys
 import time
 import contextlib
 
-from map_parser import Parser
+from map_parser import Parser, ParseMap
 from graph import Graph
 from pathfinder import PathFinder
 from scheduler import Scheduler
@@ -33,11 +33,12 @@ TARGETS: dict[str, tuple[str, int | None]] = {
     "maps/hard/01_maze_nightmare.txt":       ("Maze nightmare", 30),
     "maps/hard/02_capacity_hell.txt":        ("Capacity hell", 35),
     "maps/hard/03_ultimate_challenge.txt":   ("Ultimate challenge", 45),
-    "maps/challenger/01_the_impossible_dream.txt": ("The Impossible Dream", 45),
+    "maps/challenger/01_the_impossible_dream.txt":
+    ("The Impossible Dream", 45),
 }
 
 
-def build_graph(parsed) -> Graph:
+def build_graph(parsed: ParseMap) -> Graph:
     """ParsedMap -> Graph. Blocked zones get no connections."""
     graph = Graph()
     for zone in parsed.zones.values():
@@ -96,7 +97,7 @@ def main() -> int:
         except FileNotFoundError:
             print(f"{label:<24}{'— file not found —':>46}")
             continue
-        except Exception as err:                       # noqa: BLE001
+        except Exception as err:
             print(f"{label:<24}{'ERROR: ' + str(err)[:40]:>46}")
             continue
 

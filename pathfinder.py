@@ -1,8 +1,21 @@
+"""
+pathfinder.py
+------------------------------------------------
+
+This PathFinder module answers the question "which way?".
+It runs Dijkstra over the graph, where the cost of a move is the entry
+cost of the destination zone, and it can be told to ignore a set of
+edges so the scheduler can look for alternative routes.
+"""
+
+
 from graph import Graph
 import heapq
 
 
 class PathFinder:
+    """:class::PathFinder finds the cheapest route between two zones."""
+
     def __init__(self, graph: Graph) -> None:
         self.graph: Graph = graph
 
@@ -11,11 +24,15 @@ class PathFinder:
         """
         Takes the parent dict and tries to restruct it.
 
+        Args:
+            parent: each zone mapped to the zone it was discovered from.
+            start: the first zone of the route.
+            end: the last zone of the route.
+
         Returns:
             list of zone names chain representation.
         """
         res: list[str] = [end]
-
         n = end
         while True:
             if n == start:
@@ -33,19 +50,30 @@ class PathFinder:
         It is based on the Dijkstra's pathfinder algorithm,
         where we take a consideration of the cost between
         two nodes.
+
+        Args:
+            start: the zone to leave from.
+            end: the zone to reach.
+            exclude_set: edges the search must pretend do not exist.
+
+        Returns:
+            The zone names of the cheapest route, empty when there is
+            no route at all.
         """
+        if start not in self.graph.zones or end not in self.graph.zones:
+            return []
+
         dist: dict[str, int] = {start: 0}
-        pq = [(0, start)]
+        pq: list[tuple[int, str]] = [(0, start)]
         parent: dict[str, str] = {}
 
         while len(pq) > 0:
             cost, current = heapq.heappop(pq)
             if current == end:
                 return self.reconstruct(parent, start, end)
-
+            # a zone can be pushed twice, only the cheapest pop counts
             if cost > dist[current]:
                 continue
-
             for n in self.graph.neighbors(current).keys():
                 edge = (current, n)
                 if edge in exclude_set:
@@ -62,8 +90,31 @@ class PathFinder:
         """
         Wrapper method for the solve_excluding method
         for empty excluded set.
+
+        Args:
+            start: the zone to leave from.
+            end: the zone to reach.
+
+        Returns:
+            The zone names of the cheapest route, empty when there is
+            no route at all.
         """
         return self.solve_excluding(start, end, set())
+
+    def path_cost(self, path: list[str]) -> int:
+        """
+        Give the cost in turns of a whole route.
+
+        The first zone is skipped because a drone does not pay to be
+        where it already is.
+
+        Args:
+            path: the zone names of the route.
+
+        Returns:
+            The sum of the entry costs along the route.
+        """
+        return sum(self.graph.zones[z].entry_cost() for z in path[1:])
 
 
 if __name__ == "__main__":
@@ -93,18 +144,29 @@ if __name__ == "__main__":
     pf = PathFinder(g)
 
     print("TEST 1 — subject map, hub -> goal")
-    print("  expected: ['hub', 'corridorA', 'tunnelB', 'goal']")
-    print("  actual:  ", pf.solve("hub", "goal"))
+    print("  expected: ['hub', 'corridorA', 'tunnelB', 'goal'] cost 3")
+    path = pf.solve("hub", "goal")
+    print("  actual:  ", path, "cost", pf.path_cost(path))
 
     print("TEST 2 — same zone, hub -> hub")
-    print("  expected: ['hub']   (or your documented contract)")
+    print("  expected: ['hub']")
     print("  actual:  ", pf.solve("hub", "hub"))
 
     print("TEST 3 — unreachable")
     g.add_zone(Zone("island", 0, 0, None, 1, "normal"))
-    print("  expected: []  (your contract: empty = no path)")
+    print("  expected: []")
     print("  actual:  ", pf.solve("hub", "island"))
 
     print("TEST 4 — reverse direction, goal -> hub")
     print("  expected: ['goal', 'tunnelB', 'corridorA', 'hub']")
     print("  actual:  ", pf.solve("goal", "hub"))
+
+    print("TEST 5 — zone that was never defined")
+    print("  expected: []")
+    print("  actual:  ", pf.solve("hub", "ghost"))
+
+    print("TEST 6 — excluding the cheap route forces the slow one")
+    excluded = {("hub", "corridorA"), ("corridorA", "hub")}
+    forced = pf.solve_excluding("hub", "goal", excluded)
+    print("  expected: ['hub', 'roof1', 'roof2', 'goal'] cost 4")
+    print("  actual:  ", forced, "cost", pf.path_cost(forced))
